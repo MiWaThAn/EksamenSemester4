@@ -82,13 +82,52 @@ namespace OrderService.Entities
 
         }
 
-        public void MarkAsReserved() => Status = OrderStatus.Reserved; //Ill be using this once confirmation of item reservation has been received
+        public void MarkAsPaid()
+        {
+            EnsureValidStatusChange(OrderStatus.Pending, nameof(MarkAsPaid));
+            Status = OrderStatus.Paid;
+        }
 
-        public void MarkAsConfirmed() => Status = OrderStatus.Confirmed; // Ill be using this once payment has been confirmed.
+        public void MarkAsPacked()
+        {
+            EnsureValidStatusChange(OrderStatus.Paid, nameof(MarkAsPacked));
+            Status = OrderStatus.Packed;
+        }
 
-        public void MarkAsCancelled() => Status = OrderStatus.Cancelled; //Ill be using this if customer decides to cancel the order before payment has been confirmed.
-        public void MarkAsFailed() => Status = OrderStatus.Failed; // Ill be using this if something fails along the way, or if payment did not go through.
+        public void MarkAsCompleted()
+        {
+            EnsureValidStatusChange(OrderStatus.Packed, nameof(MarkAsCompleted));
+            Status = OrderStatus.Completed;
+        }
 
+        public void MarkAsCancelled()
+        {
+            if (Status is OrderStatus.Completed or OrderStatus.Cancelled or OrderStatus.Failed)
+            {
+                throw new InvalidOperationException(
+                    $"Cannot cancel an order with stauts '{Status}'.");
+            }
 
+            Status = OrderStatus.Cancelled;
+        }
+
+        public void MarkAsFailed()
+        {
+            if (Status is OrderStatus.Completed or OrderStatus.Cancelled)
+            {
+                throw new InvalidOperationException(
+                    $"Cannot mark an order as failed when status is '{Status}'.");
+            }
+
+            Status = OrderStatus.Failed;
+        }
+
+        private void EnsureValidStatusChange(OrderStatus expectedStatus, string actionName)
+        {
+            if (Status != expectedStatus)
+            {
+                throw new InvalidOperationException($"Cannot complete '{actionName}' when order status is '{Status}'. Expected '{expectedStatus}'.");
+            }
+        }
     }
 }

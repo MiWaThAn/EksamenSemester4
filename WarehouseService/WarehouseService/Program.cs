@@ -1,6 +1,13 @@
+using FluentValidation;
+using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using WarehouseService.Data;
+using WarehouseService.Repositories;
+using WarehouseService.Repositories.StockReservationRepository;
+using WarehouseService.Shared.Behaviors;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,10 +33,11 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 
+builder.Services.AddDbContext<WarehouseDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("warehousedb")));
 
-
-
-
+builder.Services.AddScoped<IWarehouseRepository, WarehouseRepository>();
+builder.Services.AddScoped<IStockReservationRepository, StockReservationRepository>();
 
 // Add services to the container.
 
@@ -37,6 +45,15 @@ builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+//I'm using this to setup MediatR.
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Program).Assembly));
+
+//I'm using this to setup FluentValidation.
+builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly);
+
+//I'm using this to setup the ValidationBehavior for MediatR.
+builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
+//app.UseHttpsRedirection();
 var app = builder.Build();
 
 app.MapDefaultEndpoints();

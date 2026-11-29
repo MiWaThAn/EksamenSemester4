@@ -35,9 +35,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             IssuerSigningKey = new SymmetricSecurityKey(key)
         };
     });
+builder.Services.AddControllers().AddDapr();
 
-
-builder.Services.AddControllers();
+builder.Services.AddDaprClient();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 
 //I'm using this to setup MediatR.
@@ -73,7 +73,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
-
+app.MapSubscribeHandler();
 app.MapControllers();
 
 app.Run();

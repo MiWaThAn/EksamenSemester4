@@ -101,8 +101,13 @@ var apiGateway = builder.AddProject<Projects.ApiGateway>("apigateway")
     .WithReference(shoppingCartService).WaitFor(shoppingCartService)
     .WithReference(warehouseService).WaitFor(warehouseService);
 
-var orderWorkflow = builder.AddProject<Projects.OrderWorkflow>("orderworkflow");
-//I NEED TO ADD REFERENCES HERE I THINK    
+var orderWorkflow = builder.AddProject<Projects.OrderWorkflow>("orderworkflow").WithDaprSidecar(new DaprSidecarOptions
+{
+    AppId = "orderworkflow",
+    DaprHttpPort = 3506,
+    ResourcesPaths = daprResources
+});
+
 
 
 builder.Build().Run();
