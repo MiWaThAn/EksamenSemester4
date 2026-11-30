@@ -38,7 +38,7 @@ builder.Services.AddDbContext<WarehouseDbContext>(options =>
 
 builder.Services.AddScoped<IWarehouseRepository, WarehouseRepository>();
 builder.Services.AddScoped<IStockReservationRepository, StockReservationRepository>();
-
+builder.Services.AddScoped<WarehouseDbSeeding>();
 // Add services to the container.
 
 builder.Services.AddControllers();
@@ -62,6 +62,13 @@ app.MapDefaultEndpoints();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    using var scope = app.Services.CreateScope(); 
+    var dbContext = scope.ServiceProvider.GetRequiredService<WarehouseDbContext>();
+
+    var seeder = scope.ServiceProvider.GetRequiredService<WarehouseDbSeeding>();
+    await dbContext.Database.MigrateAsync();
+
+    await seeder.SeedAsync();
 }
 
 app.UseHttpsRedirection();

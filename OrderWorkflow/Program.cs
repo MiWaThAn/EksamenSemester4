@@ -1,6 +1,7 @@
 using Dapr.Workflow;
 using OrderWorkflow.Activities.OrderProcessingWorkflow;
 using OrderWorkflow.Workflows;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,7 +26,7 @@ builder.Services.AddDaprWorkflow(options =>
 {
     options.RegisterWorkflow<OrderProcessingWorkflow>();
 
-    options.RegisterActivity<GetCatalogProductActivity>();
+    options.RegisterActivity<GetProductsCatalogActivity>();
     options.RegisterActivity<ReserveStockActivity>();
     options.RegisterActivity<ReleaseStockActivity>();
     options.RegisterActivity<CreatePendingOrderActivity>();
@@ -34,8 +35,7 @@ builder.Services.AddDaprWorkflow(options =>
     options.RegisterActivity<RequestOrderPackingActivity>();
     options.RegisterActivity<MarkOrderPackedActivity>();
     options.RegisterActivity<MarkOrderCompletedActivity>();
-    options.RegisterActivity<MarkOrderCancelledActivity>();
-    options.RegisterActivity<MarkOrderFailedActivity>();
+    options.RegisterActivity<PublishOrderCompensationStatusActivity>();
 });
 
 // Add services to the container.
@@ -53,12 +53,13 @@ app.MapDefaultEndpoints();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.MapScalarApiReference();
 }
-app.MapSubscribeHandler();
 app.UseHttpsRedirection();
 
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapSubscribeHandler();
 
 app.Run();

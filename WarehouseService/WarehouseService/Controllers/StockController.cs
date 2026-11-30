@@ -35,5 +35,9 @@ namespace WarehouseService.Controllers
             await _mediator.Send(command, cancellationToken);
             return Ok();
         }
+
+
+
+
     }
 }

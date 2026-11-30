@@ -100,7 +100,7 @@ namespace OrderWorkflow.Workflows
             await context.CallActivityAsync(nameof(MarkOrderPaidActivity), orderId.Value);
 
 
-            //MANGLER WAREHOUSESERVICE TIL REQUESTORDERPACKINGACTIVITY
+           
 
                 await context.CallActivityAsync(
                 nameof(RequestOrderPackingActivity),
@@ -130,22 +130,15 @@ namespace OrderWorkflow.Workflows
             
         }
 
-        private static async Task CompensateAsync(
-            WorkflowContext context,
-            Guid? orderId,
-            Guid reservationId,
-            bool markCancelled)
+        private static async Task CompensateAsync(WorkflowContext context, Guid? orderId, Guid reservationId, bool markCancelled, string? reason = null)
         {
-            
             await context.CallActivityAsync(nameof(ReleaseStockActivity), reservationId);
 
-            if (orderId is not null)
+            if (orderId != null)
             {
-                var activityName = markCancelled
-                    ? nameof(MarkOrderCancelledActivity)
-                    : nameof(MarkOrderFailedActivity);
-
-                await context.CallActivityAsync(activityName, orderId.Value);
+                await context.CallActivityAsync(
+                    nameof(PublishOrderCompensationStatusActivity),
+                    new OrderStatusCompensationEvent(context.InstanceId, orderId.Value, markCancelled, reason));
             }
         }
 

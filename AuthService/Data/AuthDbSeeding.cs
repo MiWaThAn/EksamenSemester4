@@ -40,8 +40,8 @@ namespace AuthService.Data
                     phoneNumber: "+45 12345678");
 
                 customer.UpdateDefaultAddress("10", "Hovedgaden", "Vejle", "7100", "Danmark");
-
-               await _customerRepository.AddAsync(customer);
+                customer.Id = Guid.Parse("11111111-1111-1111-1111-111111111111");
+                await _customerRepository.AddAsync(customer);
             }
 
             
@@ -59,7 +59,7 @@ namespace AuthService.Data
                     department: Department.Sales,
                     permissions: null
                     );
-
+                employee.Id = Guid.Parse("22222222-2222-2222-2222-222222222222");
                 await _employeeRepository.AddAsync(employee);
             }
 
@@ -77,7 +77,7 @@ namespace AuthService.Data
                     department: Department.Sales,
                     permissions: null
                     );
-
+                employee.Id = Guid.Parse("33333333-3333-3333-3333-333333333333");
                 await _employeeRepository.AddAsync(employee);
             }
 

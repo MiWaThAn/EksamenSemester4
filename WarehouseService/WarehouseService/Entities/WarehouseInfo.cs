@@ -2,7 +2,7 @@
 {
     public class WarehouseInfo
     {
-        public Guid ShelfId { get; private set; } = Guid.NewGuid();
+        public Guid ShelfId { get; set; } = Guid.NewGuid(); //Only public becaue of seeding
         public int StockAmount { get; private set; }
         public Guid? ProductId { get; private set; } 
         public string ShelfColumn { get; private set; } = string.Empty;

@@ -5,7 +5,7 @@ namespace AuthService.Entities
 {
     public abstract class User
     {
-        public Guid Id { get; private set; } = Guid.NewGuid();
+        public Guid Id { get; set; } = Guid.NewGuid(); //Public for seeding purposes
         public DateTime CreatedAt { get; private set; }
         public DateTime? UpdatedAt { get; protected set; } = null;
         public Name Name { get; private set; }

@@ -34,6 +34,7 @@ namespace ProductCatalogService.Data
                         color: "Blue",
                         category: "General",
                         barcode: barcode1);
+                    product.Id = Guid.Parse("11111111-1111-1111-1111-111111111111");
                     await _productRepository.AddAsync(product);
                 }
             }
@@ -57,7 +58,9 @@ namespace ProductCatalogService.Data
                         color: "Red",
                         category: "General",
                         barcode: barcode2);
+                    product.Id = Guid.Parse("22222222-2222-2222-2222-222222222222");
                     await _productRepository.AddAsync(product);
+                    
                 }
             }
             catch

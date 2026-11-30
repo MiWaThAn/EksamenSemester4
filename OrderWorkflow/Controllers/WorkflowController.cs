@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using OrderWorkflow.Models.OrderProcessing.Events;
 using OrderWorkflow.Models.OrderProcessing.Requests;
+using OrderWorkflow.Models.OrderProcessing.Results;
 using OrderWorkflow.Workflows;
 
 namespace OrderWorkflow.Controllers
@@ -40,7 +41,29 @@ namespace OrderWorkflow.Controllers
                 new { instanceId, statusUrl = $"/api/order-workflows/{instanceId}" });
         }
 
+       
+        [HttpGet("{instanceId}")]
+        public async Task<IActionResult> GetWorkflowStatus(string instanceId,CancellationToken cancellationToken)
+        {
+            var state = await _workflowClient.GetWorkflowStateAsync(instanceId: instanceId, getInputsAndOutputs: true, cancellationToken);
 
+            if (state is null)
+            {
+                return NotFound();
+            }
+
+            return Ok(new
+            {
+                InstanceId = instanceId,
+                RuntimeStatus = state.RuntimeStatus.ToString(),
+                state.CreatedAt,
+                state.LastUpdatedAt,
+                Input = state.ReadInputAs<OrderProcessingInput>(),
+                Output = state.ReadOutputAs<OrderProcessingResult>(),
+                FailureDetails = state.FailureDetails
+            });
+        
+        }
 
 
 
@@ -58,6 +81,19 @@ namespace OrderWorkflow.Controllers
 
             return Ok();
         }
+
+        [HttpPost("order-packed")]
+        [Topic("orderpubsub", "order-packed")]
+        public async Task<IActionResult> OnOrderPacked(OrderIsPackedEvent payload, CancellationToken cancellationToken)
+        {
+            await _workflowClient.RaiseEventAsync(
+                instanceId: payload.WorkflowInstanceId,
+                eventName: "OrderPacked",
+                eventPayload: payload.Status,
+                 cancellationToken);
+
+            return Ok();
+        }
     }
 
 
@@ -65,4 +101,4 @@ namespace OrderWorkflow.Controllers
 
 
 }
-}
+

@@ -2,7 +2,7 @@
 {
     public class Product
     {
-        public Guid Id { get; private set; } = Guid.NewGuid();
+        public Guid Id { get;  set; } = Guid.NewGuid(); //Set is public for seeding purposes.
         public string Name { get; private set; }
         public decimal Price { get; private set; }
         public string Description { get; private set; }
