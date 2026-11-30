@@ -31,28 +31,36 @@ namespace OrderService.Controllers
         [Topic("orderpubsub", "order-create-requested")]
         public async Task<IActionResult> HandleOrderCreateRequested(OrderCreateRequestedEvent message, CancellationToken cancellationToken)
         {
+            if (message?.Request is null || string.IsNullOrWhiteSpace(message.WorkflowInstanceId))
+            {
+                _logger.LogWarning("Invalid OrderCreateRequestedEvent payload: missing WorkflowInstanceId or Request.");
+                return BadRequest("WorkflowInstanceId and Request is required.");
+            }
+
+            var shipping = message.Request.ShippingAddress;
             var shippingAddress = Address.Create(
-                message.Request.ShippingAddress.StreetNumber,
-                message.Request.ShippingAddress.Street,
-                message.Request.ShippingAddress.City,
-                message.Request.ShippingAddress.ZipCode,
-                message.Request.ShippingAddress.Country);
+                shipping.StreetNumber,
+                shipping.Street,
+                shipping.City,
+                shipping.ZipCode,
+                shipping.Country);
 
+            var billing = message.Request.BillingAddress ?? shipping;
             var billingAddress = Address.Create(
-                message.Request.BillingAddress.StreetNumber,
-                message.Request.BillingAddress.Street,
-                message.Request.BillingAddress.City,
-                message.Request.BillingAddress.ZipCode,
-                message.Request.BillingAddress.Country);
+                billing.StreetNumber,
+                billing.Street,
+                billing.City,
+                billing.ZipCode,
+                billing.Country);
 
-            var orderLines = message.Request.Lines.Select(line =>
-                OrderLine.Create(
+            var orderLines = message.Request.Lines
+                .Select(line => OrderLine.Create(
                     line.ProductId,
                     line.ProductName,
                     line.UnitPrice,
-                    line.Quantity));
+                    line.Quantity))
+                .ToList();
 
-            
             var order = Order.Create(
                 message.Request.CustomerId,
                 message.Request.CustomerName,
@@ -62,6 +70,11 @@ namespace OrderService.Controllers
 
             await _orderRepository.AddAsync(order, cancellationToken);
             await _orderRepository.SaveChangesAsync();
+
+            if (order.Id == Guid.Empty)
+            {
+                _logger.LogWarning("Order created with Guid.Empty for workflow {WorkflowInstanceId}", message.WorkflowInstanceId);
+            }
 
             var createdEvent = new OrderCreatedEvent(
                 WorkflowInstanceId: message.WorkflowInstanceId,
@@ -74,21 +87,24 @@ namespace OrderService.Controllers
                 data: createdEvent,
                 cancellationToken: cancellationToken);
 
-            _logger.LogInformation("Created pending order {OrderId} for workflow {WorkflowInstanceId}",order.Id,message.WorkflowInstanceId);
+            _logger.LogInformation(
+                "Created pending order {OrderId} for workflow {WorkflowInstanceId}",
+                order.Id,
+                message.WorkflowInstanceId);
 
             return Ok();
         }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
+
+
+
+
+
+
+
+
+
+
+
     }
 }

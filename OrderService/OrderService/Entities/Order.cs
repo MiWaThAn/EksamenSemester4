@@ -84,18 +84,31 @@ namespace OrderService.Entities
 
         public void MarkAsPaid()
         {
+            if(Status == OrderStatus.Paid)
+            {
+                return;
+            }
             EnsureValidStatusChange(OrderStatus.Pending, nameof(MarkAsPaid));
             Status = OrderStatus.Paid;
         }
 
         public void MarkAsPacked()
         {
+            if (Status == OrderStatus.Packed)
+            {
+                return;
+            }
+
             EnsureValidStatusChange(OrderStatus.Paid, nameof(MarkAsPacked));
             Status = OrderStatus.Packed;
         }
 
         public void MarkAsCompleted()
         {
+            if (Status == OrderStatus.Completed)
+            {
+                return;
+            }
             EnsureValidStatusChange(OrderStatus.Packed, nameof(MarkAsCompleted));
             Status = OrderStatus.Completed;
         }

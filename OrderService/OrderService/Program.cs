@@ -60,7 +60,7 @@ app.MapDefaultEndpoints();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-
+    
 
     using var scope = app.Services.CreateScope();
     var dbContext = scope.ServiceProvider.GetRequiredService<OrderContext>();
@@ -70,7 +70,7 @@ if (app.Environment.IsDevelopment())
     await seeder.SeedAsync(dbContext);
 }
 
-app.UseHttpsRedirection();
+app.UseCloudEvents();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapSubscribeHandler();

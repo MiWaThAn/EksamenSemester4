@@ -41,7 +41,7 @@ builder.Services.AddScoped<IStockReservationRepository, StockReservationReposito
 builder.Services.AddScoped<WarehouseDbSeeding>();
 // Add services to the container.
 
-builder.Services.AddControllers();
+builder.Services.AddControllers().AddDapr();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
@@ -70,11 +70,11 @@ if (app.Environment.IsDevelopment())
 
     await seeder.SeedAsync();
 }
+app.UseCloudEvents();
 
-app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-
+app.MapSubscribeHandler();
 app.Run();

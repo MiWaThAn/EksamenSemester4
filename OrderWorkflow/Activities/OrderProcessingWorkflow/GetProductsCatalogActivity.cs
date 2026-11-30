@@ -7,11 +7,11 @@ namespace OrderWorkflow.Activities.OrderProcessingWorkflow
 {
     public class GetProductsCatalogActivity : WorkflowActivity<IReadOnlyList<Guid>, IReadOnlyList<ProductSummaryDto>>
     {
-        private readonly HttpClient _httpClient;
+        
 
-        public GetProductsCatalogActivity(HttpClient httpClient)
+        public GetProductsCatalogActivity()
         {
-            _httpClient = httpClient;
+            
         }
 
         public override async Task<IReadOnlyList<ProductSummaryDto>> RunAsync(WorkflowActivityContext context,IReadOnlyList<Guid> productIds)
@@ -25,8 +25,8 @@ namespace OrderWorkflow.Activities.OrderProcessingWorkflow
             {
                 return [];
             }
-
-            using var response = await _httpClient.PostAsJsonAsync("api/products/BatchQuery", new { Ids = validIds });
+            using var httpClient = DaprClient.CreateInvokeHttpClient("productcatalogservice");
+            using var response = await httpClient.PostAsJsonAsync("api/products/BatchQuery", new { Ids = validIds });
 
             response.EnsureSuccessStatusCode();
 

@@ -33,7 +33,6 @@ builder.Services.AddDaprWorkflow(options =>
     options.RegisterActivity<ProcessPaymentActivity>();
     options.RegisterActivity<MarkOrderPaidActivity>();
     options.RegisterActivity<RequestOrderPackingActivity>();
-    options.RegisterActivity<MarkOrderPackedActivity>();
     options.RegisterActivity<MarkOrderCompletedActivity>();
     options.RegisterActivity<PublishOrderCompensationStatusActivity>();
 });
@@ -55,8 +54,8 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
     app.MapScalarApiReference();
 }
-app.UseHttpsRedirection();
 
+app.UseCloudEvents();
 app.UseAuthorization();
 
 app.MapControllers();

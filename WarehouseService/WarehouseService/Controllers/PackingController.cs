@@ -5,15 +5,15 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace WarehouseService.Features.PackOrder;
 
-public sealed record PackOrderItemDto(Guid ProductId, int Quantity);
+public record PackOrderItemDto(Guid ProductId, int Quantity);
 
-public sealed record PackOrderRequestDto(Guid OrderId, IReadOnlyList<PackOrderItemDto> Items);
+public  record PackOrderRequestDto(Guid OrderId, IReadOnlyList<PackOrderItemDto> Items);
 
-public sealed record OrderPackRequestedEvent(string WorkflowInstanceId, PackOrderRequestDto Request);
+public  record OrderPackRequestedEvent(string WorkflowInstanceId, PackOrderRequestDto Request);
 
 [ApiController]
 [Route("api/packing")]
-public sealed class PackingSimulationController : ControllerBase
+public class PackingSimulationController : ControllerBase
 {
     private readonly DaprClient _daprClient;
     private readonly ILogger<PackingSimulationController> _logger;
