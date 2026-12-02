@@ -1,6 +1,7 @@
 using CommunityToolkit.Aspire.Hosting.Dapr;
 using Microsoft.AspNetCore.Authentication;
 using Projects;
+using Scalar.Aspire;
 using System.Collections.Immutable;
 
 var builder = DistributedApplication.CreateBuilder(args);
@@ -10,6 +11,7 @@ var builder = DistributedApplication.CreateBuilder(args);
 var sharedPath = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "..", "shared"));
 var daprResources = ImmutableHashSet.Create(sharedPath);
 
+var scalar = builder.AddScalarApiReference();
 
 // This is for my database
 var sql = builder.AddSqlServer("sql")
@@ -108,6 +110,10 @@ var orderWorkflow = builder.AddProject<Projects.OrderWorkflow>("orderworkflow").
     ResourcesPaths = daprResources
 });
 
-
-
+scalar.WithApiReference(authService);
+scalar.WithApiReference(orderService);
+scalar.WithApiReference(productCatalogService);
+scalar.WithApiReference(warehouseService);
+scalar.WithApiReference(shoppingCartService);
+scalar.WithApiReference(orderWorkflow);
 builder.Build().Run();

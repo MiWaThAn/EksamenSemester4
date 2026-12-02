@@ -76,7 +76,7 @@ app.MapDefaultEndpoints();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-
+    
     app.MapScalarApiReference();
 
     using var scope = app.Services.CreateScope();
@@ -87,7 +87,7 @@ if (app.Environment.IsDevelopment())
     await seeder.SeedAsync(dbContext);
 }
 
-app.UseHttpsRedirection();
+
 app.UseAuthentication();
 app.UseAuthorization();
 
