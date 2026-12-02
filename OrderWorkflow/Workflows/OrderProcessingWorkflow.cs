@@ -11,7 +11,7 @@ namespace OrderWorkflow.Workflows
 
         public override async Task <OrderProcessingResult> RunAsync(WorkflowContext context, OrderProcessingInput input)
         {
-            
+            var defaultstatusOptions = CustomRetryOptions.DefaultStatusOptions();
             var billingAddress = input.BillingAddress ?? input.ShippingAddress;
             var reservationId = context.NewGuid();
             Guid? orderId = null;
@@ -66,7 +66,7 @@ namespace OrderWorkflow.Workflows
 
                 orderId = createdOrder.OrderId;
 
-
+               
 
 
                 var payment = await context.CallActivityAsync<PaymentResult>(
@@ -75,7 +75,7 @@ namespace OrderWorkflow.Workflows
 
                 if (!payment.Succeeded)
                 {
-                    await CompensateAsync(context, orderId, reservationId, markCancelled: false);
+                    await CompensateAsync(context, orderId, reservationId, markCancelled: false, retryOptions: defaultstatusOptions);
                     return new OrderProcessingResult(
                         orderId,
                         FinalStatus: "Failed",
@@ -88,7 +88,7 @@ namespace OrderWorkflow.Workflows
 
             catch (Exception ex)
             {
-                await CompensateAsync(context, orderId, reservationId, markCancelled: false);
+                await CompensateAsync(context, orderId, reservationId, markCancelled: false, retryOptions: defaultstatusOptions);
 
                 return new OrderProcessingResult(
                     orderId,
@@ -97,8 +97,9 @@ namespace OrderWorkflow.Workflows
                     FailureReason: ex.Message);
             }
 
-            await context.CallActivityAsync(nameof(MarkOrderPaidActivity), orderId.Value);
+            
 
+            await context.CallActivityAsync(nameof(MarkOrderPaidActivity), orderId.Value, defaultstatusOptions);
 
            
 
@@ -117,7 +118,7 @@ namespace OrderWorkflow.Workflows
 
 
 
-                await context.CallActivityAsync(nameof(MarkOrderCompletedActivity), orderId.Value);
+                await context.CallActivityAsync(nameof(MarkOrderCompletedActivity), orderId.Value, defaultstatusOptions);
 
                 return new OrderProcessingResult(
                     orderId,
@@ -130,7 +131,7 @@ namespace OrderWorkflow.Workflows
             
         }
 
-        private static async Task CompensateAsync(WorkflowContext context, Guid? orderId, Guid reservationId, bool markCancelled, string? reason = null)
+        private static async Task CompensateAsync(WorkflowContext context, Guid? orderId, Guid reservationId, bool markCancelled, string? reason = null, WorkflowTaskOptions? retryOptions = null)
         {
             await context.CallActivityAsync(nameof(ReleaseStockActivity), reservationId);
 
@@ -138,7 +139,8 @@ namespace OrderWorkflow.Workflows
             {
                 await context.CallActivityAsync(
                     nameof(PublishOrderCompensationStatusActivity),
-                    new OrderStatusCompensationEvent(context.InstanceId, orderId.Value, markCancelled, reason));
+                    new OrderStatusCompensationEvent(context.InstanceId, orderId.Value, markCancelled, reason),
+                    retryOptions);
             }
         }
 

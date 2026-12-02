@@ -91,6 +91,7 @@ namespace OrderService.Entities
             EnsureValidStatusChange(OrderStatus.Pending, nameof(MarkAsPaid));
             Status = OrderStatus.Paid;
         }
+       
 
         public void MarkAsPacked()
         {
@@ -115,6 +116,10 @@ namespace OrderService.Entities
 
         public void MarkAsCancelled()
         {
+            if (Status == OrderStatus.Cancelled)
+            {
+                return;
+            }
             if (Status is OrderStatus.Completed or OrderStatus.Cancelled or OrderStatus.Failed)
             {
                 throw new InvalidOperationException(
@@ -126,6 +131,10 @@ namespace OrderService.Entities
 
         public void MarkAsFailed()
         {
+            if (Status == OrderStatus.Failed)
+            { 
+                return;
+            }
             if (Status is OrderStatus.Completed or OrderStatus.Cancelled)
             {
                 throw new InvalidOperationException(

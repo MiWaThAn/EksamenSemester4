@@ -3,16 +3,18 @@ kind: Component
 metadata:
   name: orderpubsub
 spec:
-  type: pubsub.redis
+  type: pubsub.rabbitmq
   version: v1
   metadata:
-  - name: redisHost
-    value: localhost:6379
-  - name: redisPassword
-    value: ""
+    - name: connectionString
+      value: "amqp://Microservice:Eksamen4Kodeord@host.docker.internal:5672"
+    - name: durable
+      value: "true"
+    - name: deletedWhenUnused
+      value: "false"
 scopes:
-- shoppingcartservice
-- productcatalogservice
-- warehouseservice
-- orderservice
-- orderworkflow
+  - shoppingcartservice
+  - productcatalogservice
+  - warehouseservice
+  - orderservice
+  - orderworkflow
