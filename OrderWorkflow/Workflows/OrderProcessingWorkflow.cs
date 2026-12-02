@@ -48,7 +48,7 @@ namespace OrderWorkflow.Workflows
 
 
 
-
+                //Herfra starter events
                 await context.CallActivityAsync(nameof(CreatePendingOrderActivity),new CreatePendingOrderRequest
                     (
                      input.CustomerId,

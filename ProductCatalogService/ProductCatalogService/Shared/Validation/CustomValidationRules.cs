@@ -28,13 +28,13 @@ namespace ProductCatalogService.Shared.Validation
                 var sanitizer = new HtmlSanitizer();
                 bool isMaliciousOrUnsafe = false;
 
-                // This handles malicious tags
+                
                 sanitizer.RemovingTag += (s, e) =>
                 {
                     isMaliciousOrUnsafe = true;
                 };
 
-                // This handles malicious attributes
+                
                 sanitizer.RemovingAttribute += (s, e) =>
                 {
                     isMaliciousOrUnsafe = true;

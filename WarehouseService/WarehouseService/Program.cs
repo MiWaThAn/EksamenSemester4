@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Scalar.AspNetCore;
 using System.Text;
 using WarehouseService.Data;
 using WarehouseService.Repositories;
@@ -62,6 +63,7 @@ app.MapDefaultEndpoints();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.MapScalarApiReference();
     using var scope = app.Services.CreateScope(); 
     var dbContext = scope.ServiceProvider.GetRequiredService<WarehouseDbContext>();
 
