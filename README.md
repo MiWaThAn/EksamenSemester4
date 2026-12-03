@@ -15,4 +15,4 @@ Der er pt mange endpoints, som ikke er sikrede med authentication, authorization
 
 Jeg er opmærksom på, at der ikke stilles særligt høje krav til at have et gyldigt password, samt at secrets ligger tilgængelige. Dette er for at gøre test og opsætning lettere.
 
-
+Rate limiting er kun slået til i API Gateway projektet, og kan tilgås via scalar dokument. Ligeledes kan hvert projekt åbnes, hvor scalar kan tilgås med alle dens nuværende api endpoints uden rate limiting.
