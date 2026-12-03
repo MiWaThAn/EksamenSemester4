@@ -2,6 +2,7 @@ using CommunityToolkit.Aspire.Hosting.Dapr;
 using Microsoft.AspNetCore.Authentication;
 using Projects;
 using Scalar.Aspire;
+using StackExchange.Redis;
 using System.Collections.Immutable;
 
 var builder = DistributedApplication.CreateBuilder(args);
@@ -12,6 +13,15 @@ var sharedPath = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), 
 var daprResources = ImmutableHashSet.Create(sharedPath);
 
 var scalar = builder.AddScalarApiReference();
+
+//This is for docker compose.
+builder.AddDockerComposeEnvironment("env");
+
+
+//For redis
+var redis = builder.AddRedis("redis")
+    .WithLifetime(ContainerLifetime.Persistent)
+    .WithDataVolume();
 
 // This is for my database
 var sql = builder.AddSqlServer("sql")
@@ -78,7 +88,9 @@ var shoppingCartService = builder.AddProject<Projects.ShoppingCartService>("shop
     DaprHttpPort = 3504,
     ResourcesPaths = daprResources
     //I will not make a database for this service, as I will be using a redis statestore.
-}).WithEnvironment("JwtSettings__Secret", jwtSecret)
+})  .WithReference(redis)
+    .WaitFor(redis).
+    WithEnvironment("JwtSettings__Secret", jwtSecret)
     .WithEnvironment("JwtSettings__Issuer", jwtIssuer)
     .WithEnvironment("JwtSettings__Audience", jwtAudience);
 
@@ -101,14 +113,15 @@ var apiGateway = builder.AddProject<Projects.ApiGateway>("apigateway")
     .WithReference(orderService).WaitFor(orderService)
     .WithReference(productCatalogService).WaitFor(productCatalogService)
     .WithReference(shoppingCartService).WaitFor(shoppingCartService)
-    .WithReference(warehouseService).WaitFor(warehouseService);
+    .WithReference(warehouseService).WaitFor(warehouseService).WithExternalHttpEndpoints();
 
 var orderWorkflow = builder.AddProject<Projects.OrderWorkflow>("orderworkflow").WithDaprSidecar(new DaprSidecarOptions
 {
     AppId = "orderworkflow",
     DaprHttpPort = 3506,
     ResourcesPaths = daprResources
-});
+}).WithReference(redis)
+    .WaitFor(redis);
 
 scalar.WithApiReference(authService);
 scalar.WithApiReference(orderService);
