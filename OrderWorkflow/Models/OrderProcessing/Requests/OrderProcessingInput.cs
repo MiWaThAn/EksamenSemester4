@@ -3,9 +3,12 @@
 namespace OrderWorkflow.Models.OrderProcessing.Requests
 {
     public record OrderProcessingInput(
-    Guid CustomerId,
-    string CustomerName,
-    WorkflowAddress ShippingAddress,
-    WorkflowAddress? BillingAddress,
-    IReadOnlyList<RequestedOrderItem> Items);
+        Guid CustomerId,
+        string FirstName,
+        string LastName,
+        WorkflowAddress ShippingAddress,
+        WorkflowAddress? BillingAddress)
+    {
+        public string CustomerName => $"{FirstName.Trim()} {LastName.Trim()}".Trim();
+    }
 }

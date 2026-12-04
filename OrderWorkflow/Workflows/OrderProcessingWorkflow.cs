@@ -1,5 +1,6 @@
 ﻿using Dapr.Workflow;
 using OrderWorkflow.Activities.OrderProcessingWorkflow;
+using OrderWorkflow.Activities.OrderProcessingWorkflow.GetCartActivity;
 using OrderWorkflow.Models.OrderProcessing.Events;
 using OrderWorkflow.Models.OrderProcessing.Requests;
 using OrderWorkflow.Models.OrderProcessing.Results;
@@ -15,17 +16,42 @@ namespace OrderWorkflow.Workflows
             var billingAddress = input.BillingAddress ?? input.ShippingAddress;
             var reservationId = context.NewGuid();
             Guid? orderId = null;
-            try 
+
+            IReadOnlyList<RequestedOrderItem> cartItems;
+
+            try
             {
-                var productIds = input.Items.Select(i => i.ProductId).Distinct().ToList();
+                    cartItems = await context.CallActivityAsync<IReadOnlyList<RequestedOrderItem>>(
+                    nameof(GetCartActivity),
+                    input.CustomerId);
+                if (cartItems.Count == 0)
+                {
+                    return new OrderProcessingResult(
+                        orderId,
+                        FinalStatus: "Failed",
+                        IsSuccess: false,
+                        FailureReason: "Cart is empty");
+                }
+            }
+            catch
+            {
+                return new OrderProcessingResult(
+                    orderId,
+                    FinalStatus: "Failed",
+                    IsSuccess: false,
+                    FailureReason: "Cart is currently unavailable, try again later");
+            }
+            try
+            {
+                
 
                 var catalogProducts = await context.CallActivityAsync<IReadOnlyList<ProductSummaryDto>>(
                     nameof(GetProductsCatalogActivity),
-                    productIds);
+                    cartItems.Select(i => i.ProductId).Distinct().ToList());
 
                 var productMap = catalogProducts.ToDictionary(p => p.Id);
 
-                var pricedLines = input.Items.Select(item =>
+                var pricedLines = cartItems.Select(item =>
                 {
                     if (!productMap.TryGetValue(item.ProductId, out var product))
                     {
@@ -44,7 +70,7 @@ namespace OrderWorkflow.Workflows
 
                 await context.CallActivityAsync(
                 nameof(ReserveStockActivity),
-                new ReserveStockRequest(reservationId, input.Items));
+                new ReserveStockRequest(reservationId, cartItems));
 
 
 
@@ -105,7 +131,7 @@ namespace OrderWorkflow.Workflows
 
                 await context.CallActivityAsync(
                 nameof(RequestOrderPackingActivity),
-                new PackOrderRequest(orderId.Value, input.Items));
+                new PackOrderRequest(orderId.Value, cartItems));
 
                 await context.WaitForExternalEventAsync<string>(
                     eventName: "OrderPacked");
