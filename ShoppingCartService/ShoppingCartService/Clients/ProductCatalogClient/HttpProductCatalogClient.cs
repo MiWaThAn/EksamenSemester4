@@ -25,7 +25,7 @@ namespace ShoppingCartService.Clients.ProductCatalogClient
             }
 
             using var response = await httpClient.PostAsJsonAsync(
-                "api/products/BatchQuery",
+                "api/internalproducts/BatchQuery",
                 new BatchProductsRequest(distinctIds),
                 cancellationToken);
 

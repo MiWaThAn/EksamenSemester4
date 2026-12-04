@@ -26,7 +26,7 @@ namespace OrderWorkflow.Activities.OrderProcessingWorkflow
                 return [];
             }
             using var httpClient = DaprClient.CreateInvokeHttpClient("productcatalogservice");
-            using var response = await httpClient.PostAsJsonAsync("api/products/BatchQuery", new { Ids = validIds });
+            using var response = await httpClient.PostAsJsonAsync("api/internalproducts/BatchQuery", new { Ids = validIds });
 
             response.EnsureSuccessStatusCode();
 
