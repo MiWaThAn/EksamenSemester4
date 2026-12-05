@@ -1,5 +1,6 @@
 using Dapr.Workflow;
 using OrderWorkflow.Activities.OrderProcessingWorkflow;
+using OrderWorkflow.Activities.OrderProcessingWorkflow.GetCartActivity;
 using OrderWorkflow.Workflows;
 using Scalar.AspNetCore;
 
@@ -9,9 +10,16 @@ builder.AddServiceDefaults();
 
 builder.Services.AddHttpClient<GetProductsCatalogActivity>(client =>
 {
-    var daprPort = Environment.GetEnvironmentVariable("DAPR_HTTP_PORT") ?? "3504";
+    var daprPort = Environment.GetEnvironmentVariable("DAPR_HTTP_PORT") ?? "3503";
     client.BaseAddress = new Uri($"http://localhost:{daprPort}/");
     client.DefaultRequestHeaders.Add("dapr-app-id", "productcatalogservice");
+});
+
+builder.Services.AddHttpClient<GetCartActivity>(client =>
+{
+    var daprPort = Environment.GetEnvironmentVariable("DAPR_HTTP_PORT") ?? "3504";
+    client.BaseAddress = new Uri($"http://localhost:{daprPort}/");
+    client.DefaultRequestHeaders.Add("dapr-app-id", "shoppingcartservice");
 });
 
 builder.Services.AddHttpClient("warehouseservice", client =>
@@ -25,7 +33,7 @@ builder.Services.AddDaprClient();
 builder.Services.AddDaprWorkflow(options =>
 {
     options.RegisterWorkflow<OrderProcessingWorkflow>();
-
+    options.RegisterActivity<GetCartActivity>();
     options.RegisterActivity<GetProductsCatalogActivity>();
     options.RegisterActivity<ReserveStockActivity>();
     options.RegisterActivity<ReleaseStockActivity>();

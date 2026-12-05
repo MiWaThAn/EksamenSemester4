@@ -26,6 +26,7 @@ namespace OrderWorkflow.Controllers
 
 
         [HttpPost]
+        [Topic("orderpubsub", "order-start-workflow")]
         public async Task<IActionResult> StartOrderWorkflow(
         [FromBody] OrderProcessingInput input, CancellationToken cancellationToken)
         {

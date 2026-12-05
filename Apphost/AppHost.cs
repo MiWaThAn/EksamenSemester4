@@ -19,9 +19,9 @@ builder.AddDockerComposeEnvironment("env");
 
 
 //For redis
-var redis = builder.AddRedis("redis")
-    .WithLifetime(ContainerLifetime.Persistent)
-    .WithDataVolume();
+//var redis = builder.AddRedis("redis")
+  //  .WithLifetime(ContainerLifetime.Persistent)
+    //.WithDataVolume();
 
 // This is for my database
 var sql = builder.AddSqlServer("sql")
@@ -88,9 +88,9 @@ var shoppingCartService = builder.AddProject<Projects.ShoppingCartService>("shop
     DaprHttpPort = 3504,
     ResourcesPaths = daprResources
     //I will not make a database for this service, as I will be using a redis statestore.
-})  .WithReference(redis)
-    .WaitFor(redis).
-    WithEnvironment("JwtSettings__Secret", jwtSecret)
+})  //.WithReference(redis)
+    //.WaitFor(redis
+    .WithEnvironment("JwtSettings__Secret", jwtSecret)
     .WithEnvironment("JwtSettings__Issuer", jwtIssuer)
     .WithEnvironment("JwtSettings__Audience", jwtAudience);
 
@@ -120,8 +120,9 @@ var orderWorkflow = builder.AddProject<Projects.OrderWorkflow>("orderworkflow").
     AppId = "orderworkflow",
     DaprHttpPort = 3506,
     ResourcesPaths = daprResources
-}).WithReference(redis)
-    .WaitFor(redis);
+});
+    //.WithReference(redis)
+    //.WaitFor(redis);
 
 scalar.WithApiReference(authService);
 scalar.WithApiReference(orderService);
