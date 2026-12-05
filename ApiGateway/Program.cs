@@ -1,6 +1,6 @@
-using Microsoft.AspNetCore.OpenApi;
-using Microsoft.AspNetCore.RateLimiting;
+
 using Scalar.AspNetCore;
+using System.Text.Json.Nodes;
 using System.Threading.RateLimiting;
 var builder = WebApplication.CreateBuilder(args);
 
@@ -58,39 +58,62 @@ app.MapDefaultEndpoints();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    
+    
+        app.MapOpenApi();
 
-    app.MapGet("/upstream-openapi/{service}.json", async (string service, IHttpClientFactory factory, IConfiguration config) =>
-    {
-        var destinationAddress = config
-            .GetSection($"ReverseProxy:Clusters:{service}-cluster:Destinations")
-            .GetChildren()
-            .FirstOrDefault()?["Address"];
-
-        if (string.IsNullOrWhiteSpace(destinationAddress))
-            return Results.NotFound();
-
-        var client = factory.CreateClient("openapi");
-        var response = await client.GetAsync($"{destinationAddress.TrimEnd('/')}/openapi/v1.json");
-        if (!response.IsSuccessStatusCode)
-            return Results.StatusCode((int)response.StatusCode);
-
-        var json = await response.Content.ReadAsStringAsync();
-        return Results.Content(json, "application/json");
-    });
-
-    var clusters = builder.Configuration
-        .GetSection("ReverseProxy:Clusters")
-        .GetChildren();
-
-    app.MapScalarApiReference(options =>
-    {
-        foreach (var cluster in clusters)
+        app.MapGet("/upstream-openapi/{service}.json", async (
+            string service,
+            HttpContext httpContext,
+            IHttpClientFactory factory,
+            IConfiguration config) =>
         {
-            var name = cluster.Key.Replace("-cluster", "");
-            options.AddDocument(name, name, $"/upstream-openapi/{name}.json");
-        }
-    });
+            var destinationAddress = config
+                .GetSection($"ReverseProxy:Clusters:{service}-cluster:Destinations")
+                .GetChildren()
+                .FirstOrDefault()?["Address"];
+
+            if (string.IsNullOrWhiteSpace(destinationAddress))
+                return Results.NotFound();
+
+            var client = factory.CreateClient("openapi");
+            var response = await client.GetAsync($"{destinationAddress.TrimEnd('/')}/openapi/v1.json");
+            if (!response.IsSuccessStatusCode)
+                return Results.StatusCode((int)response.StatusCode);
+
+            var json = await response.Content.ReadAsStringAsync();
+            var doc = JsonNode.Parse(json);
+
+            if (doc is JsonObject root)
+            {
+                var gatewayBase = $"{httpContext.Request.Scheme}://{httpContext.Request.Host}";
+                var routePrefix = config[$"OpenApiServerPrefixes:{service}"] ?? "";
+
+                root["servers"] = new JsonArray
+            {
+                new JsonObject
+                {
+                    ["url"] = $"{gatewayBase}{routePrefix}"
+                }
+            };
+            }
+
+            return Results.Content(doc?.ToJsonString() ?? json, "application/json");
+        });
+
+        var clusters = builder.Configuration
+            .GetSection("ReverseProxy:Clusters")
+            .GetChildren();
+
+        app.MapScalarApiReference(options =>
+        {
+            foreach (var cluster in clusters)
+            {
+                var name = cluster.Key.Replace("-cluster", "");
+                options.AddDocument(name, name, $"/upstream-openapi/{name}.json");
+            }
+        });
+    
 }
 app.UseHttpsRedirection();
 app.UseAuthentication();
