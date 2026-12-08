@@ -12,7 +12,7 @@ using WarehouseService.Data;
 namespace WarehouseService.Migrations
 {
     [DbContext(typeof(WarehouseDbContext))]
-    [Migration("20261130141134_Initial")]
+    [Migration("20261207220752_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
@@ -47,7 +47,8 @@ namespace WarehouseService.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ReservationId");
+                    b.HasIndex("ReservationId", "ProductId")
+                        .IsUnique();
 
                     b.ToTable("StockReservations");
                 });

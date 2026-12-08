@@ -44,7 +44,8 @@ namespace WarehouseService.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ReservationId");
+                    b.HasIndex("ReservationId", "ProductId")
+                        .IsUnique();
 
                     b.ToTable("StockReservations");
                 });

@@ -57,7 +57,7 @@ namespace WarehouseService.Data
 
                 entity.Property(x => x.ReleasedAt);
 
-                entity.HasIndex(x => x.ReservationId);
+                entity.HasIndex(x => new { x.ReservationId, x.ProductId }).IsUnique();
             });
         }
     }

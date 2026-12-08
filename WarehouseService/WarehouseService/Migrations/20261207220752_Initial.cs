@@ -43,9 +43,10 @@ namespace WarehouseService.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_StockReservations_ReservationId",
+                name: "IX_StockReservations_ReservationId_ProductId",
                 table: "StockReservations",
-                column: "ReservationId");
+                columns: new[] { "ReservationId", "ProductId" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_WarehouseInfos_ProductId",
